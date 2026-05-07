@@ -1,0 +1,26 @@
+spring:
+  aop: true
+
+  application:
+    name: NotificationManager
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/notification
+    username: postgres
+    password: root
+    driver-class-name: org.postgresql.Driver
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/master-changelog.xml
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Kolkata
+        format_sql: true
+
+

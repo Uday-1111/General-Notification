@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="creating_schema_notification" author="uday">
+        <sql>CREATE SCHEMA IF NOT EXISTS notification</sql>
+    </changeSet>
+    
+    <changeSet id="create_table_notification" author="Uday">
+        <createTable tableName="notification" schemaName="notification">
+            <column name="id" type="uuid" >
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="type" type="text">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    
+    <changeSet id="create_table_system_master" author="Uday">
+        <createTable tableName="system_master" schemaName="notification">
+            <column name="id" type="uuid">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="system_name" type="text" >
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamptz"/>
+        </createTable>
+    </changeSet>
+    
+    <changeSet id="create_table_sub_notification" author="Uday">
+        <createTable tableName="sub_notification" schemaName="notification">
+            <column name="id" type="uuid"><constraints nullable="false" primaryKey="true"/> </column>
+            <column name="notification_id" type="uuid">
+                <constraints nullable="false" foreignKeyName="FK_sub_notification_notification" references="notification.notification(id)"/>
+            </column>
+            <column name="name" type="text"><constraints nullable = "false"/> </column>
+            <column name="purpose" type="text"/>
+            <column name="title" type="text"><constraints nullable="false"/> </column>
+            <column name="display_message" type="text"/>
+            <column name="has_button" type="boolean"><constraints nullable="false"/> </column>
+            <column name="image_url" type="text"/>
+            <column name="has_image" type="boolean"><constraints nullable="false"/> </column>
+            <column name="created_at" type="timestamptz"/>
+            <column name="updated_at" type="timestamptz"/>
+        </createTable>
+        
+        <createTable tableName="sub_notification_image" schemaName="notification">
+            <column name="id" type="uuid"><constraints primaryKey="true"/> </column>
+            <column name="sub_notification_id" type="uuid">
+                <constraints references="notification.sub_notification(id)" foreignKeyName="fk_sub_notification_images_sub_notification"/>
+            </column>
+            <column name="url" type="text"/>
+            <column name="created_at" type="timestamptz"/>
+        </createTable>
+
+        <createTable tableName="notification_audit" schemaName="notification">
+            <column name="id" type="uuid"><constraints primaryKey="true"/> </column>
+            <column name="sub_notification_id" type="uuid"> <constraints references="notification.sub_notification(id)" foreignKeyName="fk_sub_notification_audit_sub_notification"/>
+            </column>
+            <column name="user_id" type="uuid"/>
+            <column name="system_master_id" type="uuid">
+                <constraints references="notification.system_master(id)" foreignKeyName="fk_notification_audit_system_master"/>
+            </column>
+            <column name="created_at" type="timestamptz"/>
+            <column name="updated_at" type="timestamptz"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="create_enum_types" author = "Uday">
+        <sql>CREATE TYPE flag_enum AS ENUM('ACTIVATE' , 'DEACTIVATE'); </sql>
+    </changeSet>
+
+    <changeSet id="adding_flag" author="Uday">
+        <addColumn tableName="system_master" schemaName="notification">
+            <column name="status" type="flag_enum"/>
+        </addColumn>
+        <addColumn tableName="notification" schemaName="notification">
+            <column name="status" type="flag_enum"/>
+        </addColumn>
+        <addColumn tableName="sub_notification" schemaName="notification">
+            <column name="status" type="flag_enum"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="add_unique_key_to_system_name_of_system_master_table" author="Uday">
+        <addUniqueConstraint tableName="system_master" schemaName="notification" columnNames="system_name"/>
+    </changeSet>
+<changeSet id="add_unique_constraint_to_name_column_of_sub_notification_id" author="Uday">
+    <addUniqueConstraint tableName="sub_notification" schemaName="notification" columnNames="name"/>
+</changeSet>
+</databaseChangeLog>
